@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Of Used Car Prices Using Artificial Neural Networks And Machine
+        Learning</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- ─── Background Elements ─────────────────────────────── -->
+    <div class="bg-blur blur1"></div>
+    <div class="bg-blur blur2"></div>
+
+    <div class="container py-5">
+        <!-- Header -->
+        <header class="text-center mb-5">
+            <h1 class="display-4 fw-bold gradient-text">Prediction Of Used Car Prices Using Artificial Neural Networks
+                And Machine Learning</h1>
+            <p class="fs-5 divi text-white">Advanced AI combining Computer Vision and Neural Networks
+                for accurate car price predictions</p>
+        </header>
+
+        <div class="row g-4">
+            <!-- Left Panel: Input -->
+            <div class="col-lg-6">
+                <div class="glass-card h-100">
+                    <form id="predictForm" enctype="multipart/form-data">
+                        <!-- Image Upload Section -->
+                        <div class="upload-container mb-4">
+                            <label for="car_image" class="upload-label" id="dropZone">
+                                <div class="upload-content text-center">
+                                    <i class="fas fa-camera-viewfinder fa-3x mb-3 pulse-icon"></i>
+                                    <h5>Upload Car Image</h5>
+                                    <p class="small text-white mb-0">Drag & drop or click to upload</p>
+                                    <p class="extra-small text-white">AI will analyze car condition automatically</p>
+                                </div>
+                                <input type="file" id="car_image" name="car_image" accept="image/*" class="d-none">
+                            </label>
+                            <div id="imagePreview" class="d-none mt-3 text-center image-preview-wrapper">
+                                <img src="" alt="Preview" class="img-preview rounded-4">
+                                <div class="mt-3">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" id="removeImage">
+                                        <i class="fas fa-times me-1"></i> Change Image
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Attributes Section -->
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Brand</label>
+                                <select class="form-select glass-input" name="brand" required>
+                                    <option value="">Select Brand</option>
+                                    {% for brand in options.get('Brand', []) %}
+                                    <option value="{{ brand }}">{{ brand }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Model</label>
+                                <select class="form-select glass-input" name="model" required>
+                                    <option value="">Select Model</option>
+                                    {% for model in options.get('Model', []) %}
+                                    <option value="{{ model }}">{{ model }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Year</label>
+                                <input type="number" class="form-control glass-input" name="year"
+                                    placeholder="e.g. 2018" min="2000" max="2025" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">KM Driven</label>
+                                <input type="number" class="form-control glass-input" name="km_driven"
+                                    placeholder="e.g. 45000" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Fuel</label>
+                                <select class="form-select glass-input" name="fuel_type" required>
+                                    {% for ft in options.get('Fuel_Type', []) %}
+                                    <option value="{{ ft }}">{{ ft }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Transmission</label>
+                                <select class="form-select glass-input" name="transmission" required>
+                                    {% for t in options.get('Transmission', []) %}
+                                    <option value="{{ t }}">{{ t }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Owner</label>
+                                <select class="form-select glass-input" name="owner_type" required>
+                                    {% for ot in options.get('Owner_Type', []) %}
+                                    <option value="{{ ot }}">{{ ot }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 mt-4 btn-glow py-3 fw-bold" id="submitBtn">
+                            <i class="fas fa-microchip me-2"></i> ANALYZE & PREDICT
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Panel: Results -->
+            <div class="col-lg-6">
+                <!-- Placeholder / Loading -->
+                <div id="loader"
+                    class="glass-card h-100 d-none text-center d-flex flex-column justify-content-center align-items-center">
+                    <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+                    </div>
+                    <h4>AI Engine Working...</h4>
+                    <p class="text-muted">Analyzing pixels for damage and running regression models</p>
+                </div>
+
+                <div id="welcomeScreen"
+                    class="glass-card h-100 text-center d-flex flex-column justify-content-center align-items-center">
+                    <i class="fas fa-chart-line fa-5x mb-4 text-primary opacity-25"></i>
+                    <h3>Ready for Valuation</h3>
+                    <p class="text-white px-4">Upload a clear photo of the car and fill the details to see the magic
+                        happen.</p>
+                </div>
+
+                <!-- Actual Results -->
+                <div id="resultContent" class="glass-card h-100 d-none">
+                    <div class="text-center mb-4">
+                        <span class="badge bg-primary-subtle text-primary rounded-pill mb-2 px-3">Valuation Record
+                            #AI-{{ range(1000, 9999) | random }}</span>
+                        <h2 class="fw-bold m-0" id="resPrice">₹0</h2>
+                        <p class="text-success fw-bold" id="resPriceLakhs">0 Lakhs</p>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <div class="metric-box">
+                                <span class="small text-white">Condition</span>
+                                <h5 class="m-0 text-uppercase fw-bold text-white" id="resCondition">-</h5>
+                                <div class="condition-dot" id="conditionDot"></div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="metric-box">
+                                <span class="small text-white">Confidence</span>
+                                <h5 class="m-0 fw-bold text-white" id="resConfidence">0%</h5>
+                                <div class="progress mt-2" style="height: 4px;">
+                                    <div class="progress-bar" id="confidenceBar" role="progressbar" style="width: 0%">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analyzed-image-container mb-4 text-center">
+                        <p class="small text-white mb-2">Analyzed Image View</p>
+                        <img src="" id="resImage" alt="Analyzed car"
+                            class="rounded-4 img-fluid border border-2 border-primary">
+                    </div>
+
+                    <div class="valuation-summary p-3 rounded-4 bg-white bg-opacity-10 mb-3">
+                        <h6 class="fw-bold mb-3 border-bottom border-secondary pb-2">Vehicle Summary</h6>
+                        <div class="row g-2 small">
+                            <div class="col-6">Year: <span class="fw-bold text-white" id="sumYear">-</span></div>
+                            <div class="col-6">Driven: <span class="fw-bold text-white" id="sumKms">-</span></div>
+                            <div class="col-6">Fuel: <span class="fw-bold text-white" id="sumFuel">-</span></div>
+                            <div class="col-6">Trans: <span class="fw-bold text-white" id="sumTrans">-</span></div>
+                        </div>
+                    </div>
+
+                    <div class="probabilities-section p-3 rounded-4 bg-white bg-opacity-10">
+                        <h6 class="fw-bold mb-3 border-bottom border-secondary pb-2">Condition Analysis</h6>
+                        <div class="row g-2" id="probBars">
+                            <!-- Filled by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('car_image');
+        const previewDiv = document.getElementById('imagePreview');
+        const previewImg = previewDiv.querySelector('img');
+        const removeBtn = document.getElementById('removeImage');
+        const uploadContent = document.querySelector('.upload-content');
+        const form = document.getElementById('predictForm');
+
+        // ─── Drag & Drop Functionality ────────────────────────────
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, e => {
+                e.preventDefault();
+                e.stopPropagation();
+            }, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('drag-over'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('drag-over'), false);
+        });
+
+        dropZone.addEventListener('drop', e => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        }, false);
+
+        // ─── Input handling ───────────────────────────────────────
+        dropZone.onclick = () => fileInput.click();
+        fileInput.onchange = e => handleFiles(e.target.files);
+
+        function handleFiles(files) {
+            const file = files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    previewImg.src = e.target.result;
+                    previewDiv.classList.remove('d-none');
+                    uploadContent.classList.add('d-none');
+
+                    // Add a nice "checking" effect
+                    previewImg.style.filter = 'grayscale(1) contrast(1.2)';
+                    setTimeout(() => {
+                        previewImg.style.transition = 'filter 1.5s ease';
+                        previewImg.style.filter = 'grayscale(0) contrast(1)';
+                    }, 500);
+                }
+                reader.readAsDataURL(file);
+
+                // Set the file input if dropped
+                if (fileInput.files.length === 0 || fileInput.files[0] !== file) {
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    fileInput.files = dataTransfer.files;
+                }
+            }
+        }
+
+        removeBtn.onclick = () => {
+            fileInput.value = '';
+            previewDiv.classList.add('d-none');
+            uploadContent.classList.remove('d-none');
+            previewImg.src = '';
+        };
+
+        // Form Submission
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+
+            if (!fileInput.files[0]) {
+                alert('Please upload a car image first.');
+                return;
+            }
+
+            // UI State Change
+            document.getElementById('welcomeScreen').classList.add('d-none');
+            document.getElementById('resultContent').classList.add('d-none');
+            document.getElementById('loader').classList.remove('d-none');
+            previewDiv.classList.add('analyzing'); // Start scanning animation
+            document.getElementById('submitBtn').disabled = true;
+
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    // Fill results
+                    document.getElementById('resPrice').innerText = data.prediction.price;
+                    document.getElementById('resPriceLakhs').innerText = data.prediction.price_lakhs;
+                    document.getElementById('resCondition').innerText = data.condition;
+                    document.getElementById('resConfidence').innerText = data.prediction.confidence;
+                    document.getElementById('resImage').src = data.image_url;
+                    document.getElementById('confidenceBar').style.width = data.prediction.confidence;
+
+                    // Dot color
+                    const dot = document.getElementById('conditionDot');
+                    dot.className = 'condition-dot ' + data.condition;
+
+                    // Summary
+                    document.getElementById('sumYear').innerText = data.input.year;
+                    document.getElementById('sumKms').innerText = data.input.km_driven + ' km';
+                    document.getElementById('sumFuel').innerText = data.input.fuel_type;
+                    document.getElementById('sumTrans').innerText = data.input.transmission;
+
+                    // Fill probabilities
+                    const probBox = document.getElementById('probBars');
+                    probBox.innerHTML = '';
+                    for (const [key, val] of Object.entries(data.condition_probs)) {
+                        const col = document.createElement('div');
+                        col.className = 'col-4 mb-2 text-center';
+                        col.innerHTML = `
+                            <div class="text-uppercase opacity-50 mb-1" style="font-size: 10px;">${key}</div>
+                            <div class="fw-bold small mb-1">${val}%</div>
+                            <div class="progress" style="height: 4px;">
+                                <div class="progress-bar" style="width: ${val}%"></div>
+                            </div>
+                        `;
+                        probBox.appendChild(col);
+                    }
+
+                    // Switch view
+                    document.getElementById('loader').classList.add('d-none');
+                    document.getElementById('resultContent').classList.remove('d-none');
+                } else {
+                    alert('Error: ' + data.message);
+                    document.getElementById('loader').classList.add('d-none');
+                    document.getElementById('welcomeScreen').classList.remove('d-none');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Connection error. Is the server running?');
+                document.getElementById('loader').classList.add('d-none');
+                document.getElementById('welcomeScreen').classList.remove('d-none');
+            } finally {
+                document.getElementById('submitBtn').disabled = false;
+                previewDiv.classList.remove('analyzing'); // Stop scanning
+            }
+        };
+    </script>
+</body>
+
+</html>

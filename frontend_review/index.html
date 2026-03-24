@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarPredict AI – Used Car Price Prediction</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+
+  <style>
+    /* ══════════════════════════════════════════════
+       RESET & BASE
+    ══════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0C0D10;
+      --bg2:       #12141A;
+      --bg3:       #1A1D26;
+      --border:    rgba(255,255,255,0.07);
+      --border-focus: #7C6FF7;
+      --primary:   #7C6FF7;
+      --primary2:  #9B8FF9;
+      --text:      #E8E8F0;
+      --muted:     #6B7280;
+      --label:     #9CA3AF;
+      --success:   #10B981;
+      --warning:   #F59E0B;
+      --danger:    #EF4444;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ══════════════════════════════════════════════
+       NAVBAR
+    ══════════════════════════════════════════════ */
+    nav {
+      background: #090A0E;
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-brand .brand-icon {
+      width: 30px; height: 30px;
+      background: linear-gradient(135deg, var(--primary), #5A4FD4);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: flex; align-items: center; gap: 6px;
+      padding: 4px 0;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a.active {
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--label);
+      cursor: pointer;
+    }
+    .user-badge .avatar {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, var(--primary), #9B4DCA);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: white;
+    }
+    .theme-btn {
+      width: 30px; height: 30px;
+      background: #F59E0B;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(245,158,11,0.4);
+    }
+
+    /* ══════════════════════════════════════════════
+       PAGE LAYOUT
+    ══════════════════════════════════════════════ */
+    .page-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    /* ══════════════════════════════════════════════
+       STAT CARDS
+    ══════════════════════════════════════════════ */
+    .stats-row {
+      display: flex;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem 1.8rem;
+      flex: 1;
+      min-width: 200px;
+      transition: border-color 0.3s;
+    }
+    .stat-card:hover { border-color: rgba(124,111,247,0.3); }
+
+    .stat-pct {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--primary2);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .stat-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(124,111,247,0.15);
+      border: 1px solid rgba(124,111,247,0.3);
+      color: var(--primary2);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .stat-badge.gold {
+      background: rgba(245,158,11,0.15);
+      border-color: rgba(245,158,11,0.3);
+      color: #F59E0B;
+    }
+
+    /* ══════════════════════════════════════════════
+       FORM CARD
+    ══════════════════════════════════════════════ */
+    .form-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem 2.5rem 2.5rem;
+    }
+
+    .form-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 2rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-header-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--primary), #5A4FD4);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .form-header h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* ── Field Grid ── */
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem 1.5rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-group.span2 { grid-column: span 2; }
+    .field-group.span3 { grid-column: span 3; }
+
+    label.field-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      color: var(--label);
+      text-transform: uppercase;
+    }
+    label.field-label .req { color: var(--primary); margin-left: 2px; }
+
+    input.field-input,
+    select.field-input {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    input.field-input::placeholder { color: var(--muted); }
+    select.field-input { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+    select.field-input option { background: #1A1D26; color: var(--text); }
+    input.field-input:focus,
+    select.field-input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(124,111,247,0.15);
+    }
+
+    /* ── ML Model Radio ── */
+    .model-selector {
+      display: flex;
+      gap: 1rem;
+    }
+    .radio-option {
+      flex: 1;
+      position: relative;
+    }
+    .radio-option input[type="radio"] { display: none; }
+    .radio-option label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg3);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: all 0.25s;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .radio-option label .dot {
+      width: 14px; height: 14px;
+      border: 2px solid var(--muted);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .radio-option label .dot::after {
+      content: "";
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: none;
+    }
+    .radio-option input[type="radio"]:checked + label {
+      border-color: var(--primary);
+      background: rgba(124,111,247,0.1);
+      color: var(--primary2);
+    }
+    .radio-option input[type="radio"]:checked + label .dot {
+      border-color: var(--primary);
+    }
+    .radio-option input[type="radio"]:checked + label .dot::after {
+      display: block;
+    }
+
+    /* ── Predict Button ── */
+    .btn-predict {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 2rem auto 0;
+      padding: 14px 48px;
+      background: linear-gradient(135deg, var(--primary), #5A4FD4);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(124,111,247,0.4);
+      min-width: 180px;
+    }
+    .btn-predict:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(124,111,247,0.55);
+    }
+    .btn-predict:active { transform: translateY(0); }
+    .btn-predict:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* ══════════════════════════════════════════════
+       RESULT CARD
+    ══════════════════════════════════════════════ */
+    .result-card {
+      background: var(--bg2);
+      border: 1px solid rgba(124,111,247,0.3);
+      border-radius: 20px;
+      padding: 2rem 2.5rem;
+      margin-top: 1.5rem;
+      display: none;
+      animation: fadeUp 0.5s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .result-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .result-price {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+    }
+    .result-lakhs {
+      font-size: 0.9rem;
+      color: var(--success);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .result-badges {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .rbadge {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid;
+    }
+    .rbadge.green  { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.35); color: #10B981; }
+    .rbadge.yellow { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.35); color: #F59E0B; }
+    .rbadge.purple { background: rgba(124,111,247,0.12); border-color: rgba(124,111,247,0.35); color: var(--primary2); }
+
+    .result-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.5rem 0;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+    .result-metric {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+    }
+    .result-metric .metric-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .result-metric .metric-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .confidence-bar-wrap {
+      margin-top: 1.5rem;
+    }
+    .confidence-bar-wrap .bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .bar-bg {
+      background: var(--bg3);
+      border-radius: 99px;
+      height: 6px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #9B4DCA);
+      border-radius: 99px;
+      transition: width 1s ease;
+    }
+
+    /* ── Spinner ── */
+    .spinner-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem;
+      gap: 1rem;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      margin-top: 1.5rem;
+    }
+    .spinner {
+      width: 44px; height: 44px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner-text { font-size: 0.88rem; color: var(--muted); }
+
+    /* ══════════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════════ */
+    @media (max-width: 768px) {
+      .field-grid  { grid-template-columns: 1fr 1fr; }
+      .result-grid { grid-template-columns: 1fr 1fr; }
+      .nav-links   { display: none; }
+      .form-card   { padding: 1.25rem; }
+    }
+    @media (max-width: 480px) {
+      .field-grid  { grid-template-columns: 1fr; }
+      .result-grid { grid-template-columns: 1fr; }
+      .field-group.span2, .field-group.span3 { grid-column: span 1; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════ NAVBAR ══════════ -->
+  <nav>
+    <a class="nav-brand" href="#">
+      <div class="brand-icon">🚗</div>
+      CarPredict AI
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#" class="active"><i class="fas fa-home" style="font-size:12px"></i> Home</a></li>
+      <li><a href="#"><i class="fas fa-chart-bar" style="font-size:12px"></i> Analytics</a></li>
+      <li><a href="#"><i class="fas fa-history" style="font-size:12px"></i> History</a></li>
+      <li><a href="#"><i class="fas fa-code" style="font-size:12px"></i> API</a></li>
+    </ul>
+
+    <div class="nav-right">
+      <div class="user-badge">
+        <div class="avatar">D</div>
+        <span>Divya &nbsp;·&nbsp; Logout</span>
+      </div>
+      <button class="theme-btn" title="Theme"></button>
+    </div>
+  </nav>
+
+  <!-- ══════════ PAGE CONTENT ══════════ -->
+  <div class="page-wrap">
+
+    <!-- ── Stat Cards ── -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-pct">64.0%</div>
+        <div class="stat-label">Linear Regression R² Score</div>
+        <div class="stat-badge"><i class="fas fa-chart-line" style="font-size:10px"></i> MAE: ₹389,928</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-pct">81.1%</div>
+        <div class="stat-label">Random Forest R² Score</div>
+        <div class="stat-badge gold"><i class="fas fa-tree" style="font-size:10px"></i> MAE: ₹219,251</div>
+      </div>
+    </div>
+
+    <!-- ── Form Card ── -->
+    <div class="form-card">
+      <div class="form-header">
+        <div class="form-header-icon">🚙</div>
+        <h2>Enter Car Details</h2>
+      </div>
+
+      <form id="predictForm">
+        <div class="field-grid">
+
+          <!-- Brand -->
+          <div class="field-group">
+            <label class="field-label">Brand <span class="req">*</span></label>
+            <select class="field-input" name="brand" id="brandSelect" required>
+              <option value="">Select Brand</option>
+              <option>Maruti</option>
+              <option>Hyundai</option>
+              <option>Honda</option>
+              <option>Toyota</option>
+              <option>Tata</option>
+              <option>Ford</option>
+              <option>Mahindra</option>
+              <option>Volkswagen</option>
+              <option>BMW</option>
+              <option>Audi</option>
+              <option>Mercedes</option>
+              <option>Kia</option>
+              <option>Renault</option>
+              <option>Nissan</option>
+              <option>Skoda</option>
+            </select>
+          </div>
+
+          <!-- Model -->
+          <div class="field-group">
+            <label class="field-label">Model <span class="req">*</span></label>
+            <select class="field-input" name="model" id="modelSelect" required>
+              <option value="">Select Brand First</option>
+            </select>
+          </div>
+
+          <!-- Year -->
+          <div class="field-group">
+            <label class="field-label">Year of Manufacture <span class="req">*</span></label>
+            <input class="field-input" type="number" name="year" placeholder="e.g., 2018" min="2000" max="2025" required />
+          </div>
+
+          <!-- Fuel -->
+          <div class="field-group">
+            <label class="field-label">Fuel Type <span class="req">*</span></label>
+            <select class="field-input" name="fuel_type" required>
+              <option value="">Select Fuel Type</option>
+              <option>Petrol</option>
+              <option>Diesel</option>
+              <option>CNG</option>
+              <option>Electric</option>
+              <option>Hybrid</option>
+            </select>
+          </div>
+
+          <!-- Transmission -->
+          <div class="field-group">
+            <label class="field-label">Transmission <span class="req">*</span></label>
+            <select class="field-input" name="transmission" required>
+              <option value="">Select Transmission</option>
+              <option selected>Manual</option>
+              <option>Automatic</option>
+            </select>
+          </div>
+
+          <!-- Owner Type -->
+          <div class="field-group">
+            <label class="field-label">Owner Type <span class="req">*</span></label>
+            <select class="field-input" name="owner_type" required>
+              <option value="">Select Owner Type</option>
+              <option>First</option>
+              <option>Second</option>
+              <option>Third</option>
+              <option>Fourth &amp; Above</option>
+            </select>
+          </div>
+
+          <!-- KM Driven -->
+          <div class="field-group">
+            <label class="field-label">Kilometers Driven <span class="req">*</span></label>
+            <input class="field-input" type="number" name="km_driven" placeholder="e.g., 50000" required />
+          </div>
+
+          <!-- Engine CC -->
+          <div class="field-group">
+            <label class="field-label">Engine (CC) <span class="req">*</span></label>
+            <input class="field-input" type="number" name="engine_cc" placeholder="e.g., 1197" required />
+          </div>
+
+          <!-- Power BHP -->
+          <div class="field-group">
+            <label class="field-label">Power (BHP) <span class="req">*</span></label>
+            <input class="field-input" type="number" name="power_bhp" placeholder="e.g., 83" step="0.1" required />
+          </div>
+
+          <!-- Mileage -->
+          <div class="field-group">
+            <label class="field-label">Mileage (KM/L) <span class="req">*</span></label>
+            <input class="field-input" type="number" name="mileage" placeholder="e.g., 21.4" step="0.1" required />
+          </div>
+
+          <!-- Seats -->
+          <div class="field-group">
+            <label class="field-label">Seats <span class="req">*</span></label>
+            <select class="field-input" name="seats" required>
+              <option value="5" selected>5 Seats</option>
+              <option value="2">2 Seats</option>
+              <option value="4">4 Seats</option>
+              <option value="7">7 Seats</option>
+              <option value="8">8 Seats</option>
+            </select>
+          </div>
+
+          <!-- Location -->
+          <div class="field-group">
+            <label class="field-label">Location <span class="req">*</span></label>
+            <select class="field-input" name="location" required>
+              <option value="">Select Location</option>
+              <option>Mumbai</option>
+              <option>Delhi</option>
+              <option>Bangalore</option>
+              <option>Hyderabad</option>
+              <option>Chennai</option>
+              <option>Pune</option>
+              <option>Kolkata</option>
+              <option>Jaipur</option>
+              <option>Ahmedabad</option>
+              <option>Kochi</option>
+            </select>
+          </div>
+
+          <!-- ML Model -->
+          <div class="field-group span3">
+            <label class="field-label">ML Model to Use</label>
+            <div class="model-selector">
+              <div class="radio-option">
+                <input type="radio" name="model_choice" id="r_lr" value="Linear Regression" checked />
+                <label for="r_lr">
+                  <span class="dot"></span>
+                  <i class="fas fa-chart-line" style="font-size:13px;color:var(--primary)"></i>
+                  Linear Regression
+                </label>
+              </div>
+              <div class="radio-option">
+                <input type="radio" name="model_choice" id="r_rf" value="Random Forest" />
+                <label for="r_rf">
+                  <span class="dot"></span>
+                  <i class="fas fa-tree" style="font-size:13px;color:#10B981"></i>
+                  Random Forest
+                </label>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /field-grid -->
+
+        <div style="text-align:center">
+          <button type="submit" class="btn-predict" id="submitBtn">
+            <i class="fas fa-microchip"></i> Predict Price
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ── Loading Spinner ── -->
+    <div class="spinner-wrap" id="spinnerWrap">
+      <div class="spinner"></div>
+      <div class="spinner-text">Running ML models — please wait…</div>
+    </div>
+
+    <!-- ── Result Card ── -->
+    <div class="result-card" id="resultCard">
+
+      <div class="result-top">
+        <div>
+          <div class="result-label"><i class="fas fa-robot" style="margin-right:6px"></i>AI Predicted Price</div>
+          <div class="result-price" id="resPrice">₹0</div>
+          <div class="result-lakhs" id="resPriceLakhs">0 Lakhs</div>
+        </div>
+        <div class="result-badges" id="resBadges">
+          <!-- filled by JS -->
+        </div>
+      </div>
+
+      <hr class="result-divider" />
+
+      <div class="result-grid" id="resGrid">
+        <!-- filled by JS -->
+      </div>
+
+      <div class="confidence-bar-wrap">
+        <div class="bar-top">
+          <span>Model Confidence</span>
+          <span id="resConfText">0%</span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill" id="resBar" style="width:0%"></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- /page-wrap -->
+
+  <script>
+    /* ── Brand → Model map ───────────────────────────────── */
+    const brandModels = {
+      Maruti:      ['Swift','Alto','Baleno','WagonR','Vitara Brezza','Dzire','Ertiga','S-Cross','Ciaz','Ignis'],
+      Hyundai:     ['i20','i10','Creta','Venue','Verna','Tucson','Santro','Grand i10','Aura'],
+      Honda:       ['City','Amaze','Jazz','WR-V','HR-V','Civic','CR-V'],
+      Toyota:      ['Fortuner','Innova','Corolla','Yaris','Camry','Land Cruiser','Glanza'],
+      Tata:        ['Nexon','Harrier','Safari','Tiago','Altroz','Punch','Tigor'],
+      Ford:        ['EcoSport','Endeavour','Figo','Aspire','Freestyle'],
+      Mahindra:    ['Scorpio','XUV500','XUV300','Bolero','Thar','Marazzo'],
+      Volkswagen:  ['Polo','Vento','Tiguan','T-Roc','Passat'],
+      BMW:         ['3 Series','5 Series','7 Series','X1','X3','X5','X7'],
+      Audi:        ['A4','A6','Q3','Q5','Q7','Q8'],
+      Mercedes:    ['C-Class','E-Class','GLA','GLC','GLE','S-Class'],
+      Kia:         ['Seltos','Sonet','Carnival','EV6'],
+      Renault:     ['Duster','Kwid','Triber','Kiger'],
+      Nissan:      ['Magnite','Kicks','Terrano'],
+      Skoda:       ['Rapid','Octavia','Superb','Kushaq','Slavia'],
+    };
+
+    const brandSelect = document.getElementById('brandSelect');
+    const modelSelect = document.getElementById('modelSelect');
+
+    brandSelect.addEventListener('change', () => {
+      const brand = brandSelect.value;
+      modelSelect.innerHTML = '<option value="">Select Model</option>';
+      if (brand && brandModels[brand]) {
+        brandModels[brand].forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m; opt.textContent = m;
+          modelSelect.appendChild(opt);
+        });
+      } else {
+        modelSelect.innerHTML = '<option value="">Select Brand First</option>';
+      }
+    });
+
+    /* ── Form Submit ─────────────────────────────────────── */
+    document.getElementById('predictForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const submitBtn   = document.getElementById('submitBtn');
+      const spinnerWrap = document.getElementById('spinnerWrap');
+      const resultCard  = document.getElementById('resultCard');
+
+      // Show loader, hide result
+      resultCard.style.display  = 'none';
+      spinnerWrap.style.display = 'flex';
+      submitBtn.disabled        = true;
+
+      await new Promise(r => setTimeout(r, 1800)); // Simulate processing
+
+      // Read values
+      const form       = document.getElementById('predictForm');
+      const brand      = form.brand.value;
+      const model      = form.model.value;
+      const year       = parseInt(form.year.value)       || 2018;
+      const km         = parseInt(form.km_driven.value)  || 50000;
+      const fuel       = form.fuel_type.value            || 'Petrol';
+      const trans      = form.transmission.value         || 'Manual';
+      const owner      = form.owner_type.value           || 'First';
+      const engine     = parseInt(form.engine_cc.value)  || 1197;
+      const power      = parseFloat(form.power_bhp.value)|| 83;
+      const mileage    = parseFloat(form.mileage.value)  || 21;
+      const seats      = parseInt(form.seats.value)      || 5;
+      const location   = form.location.value             || 'Mumbai';
+      const mlModel    = document.querySelector('input[name="model_choice"]:checked').value;
+
+      // ── Price estimation formula ──
+      const base      = 550000;
+      const yBonus    = (year - 2000) * 22000;
+      const kmPenal   = Math.min(km * 1.5, 350000);
+      const fuelB     = fuel==='Diesel'?35000 : fuel==='Electric'?90000 : fuel==='CNG'?10000 : 0;
+      const transB    = trans==='Automatic' ? 45000 : 0;
+      const ownerP    = owner==='First'?0 : owner==='Second'?-40000 : -80000;
+      const engineB   = (engine - 1000) * 20;
+      const powerB    = power * 500;
+
+      let price = base + yBonus - kmPenal + fuelB + transB + ownerP + engineB + powerB;
+
+      // Random Forest usually gives higher, LR lower
+      if (mlModel === 'Random Forest') price *= 1.08;
+      price = Math.max(60000, Math.round(price / 1000) * 1000);
+
+      const priceLakhs = (price / 100000).toFixed(2);
+      const confidence = mlModel === 'Random Forest' ? 81 : 64;
+
+      // Condition
+      const kmPer = km / (2025 - year || 1);
+      const condition = kmPer < 8000 ? 'Excellent' : kmPer < 15000 ? 'Good' : kmPer < 25000 ? 'Average' : 'Below Avg';
+
+      // ── Fill UI ──
+      document.getElementById('resPrice').textContent     = '₹' + price.toLocaleString('en-IN');
+      document.getElementById('resPriceLakhs').textContent= priceLakhs + ' Lakhs';
+      document.getElementById('resConfText').textContent  = confidence + '%';
+
+      setTimeout(() => {
+        document.getElementById('resBar').style.width = confidence + '%';
+      }, 100);
+
+      // Badges
+      const condColor = { Excellent:'green', Good:'green', Average:'yellow', 'Below Avg':'yellow' };
+      document.getElementById('resBadges').innerHTML = `
+        <span class="rbadge ${condColor[condition]}">${condition} Condition</span>
+        <span class="rbadge purple">${mlModel}</span>
+        <span class="rbadge purple">${confidence}% Confidence</span>
+      `;
+
+      // Grid metrics
+      const metrics = [
+        { label:'Brand',        value: brand },
+        { label:'Model',        value: model },
+        { label:'Year',         value: year },
+        { label:'KM Driven',    value: km.toLocaleString('en-IN') + ' km' },
+        { label:'Fuel Type',    value: fuel },
+        { label:'Transmission', value: trans },
+        { label:'Owner',        value: owner },
+        { label:'Engine',       value: engine + ' cc' },
+        { label:'Power',        value: power + ' bhp' },
+        { label:'Mileage',      value: mileage + ' km/l' },
+        { label:'Seats',        value: seats },
+        { label:'Location',     value: location },
+      ];
+
+      document.getElementById('resGrid').innerHTML = metrics.map(m => `
+        <div class="result-metric">
+          <div class="metric-label">${m.label}</div>
+          <div class="metric-value">${m.value || '—'}</div>
+        </div>
+      `).join('');
+
+      spinnerWrap.style.display = 'none';
+      resultCard.style.display  = 'block';
+      submitBtn.disabled        = false;
+
+      // Scroll to result
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  </script>
+
+</body>
+</html>

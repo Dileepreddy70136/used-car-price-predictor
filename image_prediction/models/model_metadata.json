@@ -1,0 +1,25 @@
+{
+  "model_type": "Random Forest Regressor",
+  "best_params": {},
+  "rf_r2": 0.6676772407351514,
+  "rf_mae": 141672.3205268496,
+  "rf_rmse": 211923.26331329532,
+  "features": [
+    "year",
+    "kms_driven",
+    "condition_score",
+    "fuel_type_encoded",
+    "transmission_encoded",
+    "owner_encoded"
+  ],
+  "numerical_features": [
+    "year",
+    "kms_driven",
+    "condition_score"
+  ],
+  "categorical_features": [
+    "fuel_type",
+    "transmission",
+    "owner"
+  ]
+}

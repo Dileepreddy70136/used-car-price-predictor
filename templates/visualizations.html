@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Data visualizations and analytics for used car price prediction.">
+    <title>📊 Analytics Dashboard — CarPredict AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <span class="brand-icon">🚗</span> CarPredict AI
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                style="border-color: var(--border-color); color: var(--text-secondary);">
+                <span style="font-size: 1.2rem;">☰</span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center gap-1">
+                    <li class="nav-item"><a class="nav-link" href="/">🏠 Home</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/visualizations">📊 Analytics</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/history">📋 History</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/api/docs">📡 API</a></li>
+                    <li class="nav-item ms-1">
+                        <button class="theme-toggle" id="themeToggle">🌙</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="margin-top: 2rem;">
+        <!-- Header -->
+        <div class="section-header text-center">
+            <h2>📊 Data Analytics Dashboard</h2>
+            <p>Visual insights from our used car dataset — powered by Matplotlib & Seaborn</p>
+        </div>
+
+        <!-- Price Trend Section -->
+        <div class="card-glass mb-4">
+            <div class="card-title">
+                <div class="icon">📈</div>
+                Price Trend Analysis
+            </div>
+            <div class="row align-items-center mb-3">
+                <div class="col-md-4">
+                    <select class="form-select" id="trendBrand" onchange="loadPriceTrend(this.value)">
+                        <option value="">All Brands</option>
+                    </select>
+                </div>
+                <div class="col-md-8">
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0;">
+                        Select a brand to see how average prices change over years of manufacture
+                    </p>
+                </div>
+            </div>
+            <div id="trendChart"
+                style="min-height: 200px; display: flex; align-items: center; justify-content: center;">
+                <p style="color: var(--text-muted);">Loading trend data...</p>
+            </div>
+        </div>
+
+        <!-- Visualization Grid -->
+        <div class="row g-4">
+            <!-- Model Comparison -->
+            <div class="col-lg-6">
+                <div class="viz-card">
+                    <img src="{{ url_for('static', filename='images/plots/model_comparison.png') }}"
+                        alt="Model Comparison" loading="lazy"
+                        onerror="this.parentElement.innerHTML='<div style=\'padding:2rem;text-align:center;color:var(--text-muted)\'>Run training first to generate plots</div>'">
+                    <div class="viz-title">🏆 Model Performance Comparison</div>
+                </div>
+            </div>
+
+            <!-- Feature Importance -->
+            <div class="col-lg-6">
+                <div class="viz-card">
+                    <img src="{{ url_for('static', filename='images/plots/feature_importance.png') }}"
+                        alt="Feature Importance" loading="lazy"
+                        onerror="this.parentElement.innerHTML='<div style=\'padding:2rem;text-align:center;color:var(--text-muted)\'>Train model to see feature importance</div>'">
+                    <div class="viz-title">🎯 Feature Importance (Random Forest)</div>
+                </div>
+            </div>
+
+            <!-- Price Distribution -->
+            <div class="col-lg-6">
+                <div class="viz-card">
+                    <img src="{{ url_for('static', filename='images/plots/price_distribution.png') }}"
+                        alt="Price Distribution" loading="lazy" onerror="this.style.display='none'">
+                    <div class="viz-title">📊 Price Distribution</div>
+                </div>
+            </div>
+
+            <!-- Price vs Year -->
+            <div class="col-lg-6">
+                <div class="viz-card">
+                    <img src="{{ url_for('static', filename='images/plots/price_vs_year.png') }}" alt="Price vs Year"
+                        loading="lazy" onerror="this.style.display='none'">
+                    <div class="viz-title">📅 Average Price by Year</div>
+                </div>
+            </div>
+
+            <!-- Price vs Mileage -->
+            <div class="col-lg-6">
+                <div class="viz-card">
+                    <img src="{{ url_for('static', filename='images/plots/price_vs_mileage.png') }}"
+                        alt="Price vs Mileage" loading="lazy" onerror="this.style.display='none'">
+                    <div class="viz-title">🛣️ Price vs Kilometers Driven</div>
+                </div>
+            </div>
+
+            <!-- Brand Price -->
+            <div class="col-lg-6">
+                <div class="viz-card">
+                    <img src="{{ url_for('static', filename='images/plots/brand_price.png') }}" alt="Brand Price"
+                        loading="lazy" onerror="this.style.display='none'">
+                    <div class="viz-title">🏷️ Average Price by Brand</div>
+                </div>
+            </div>
+
+            <!-- Fuel Analysis -->
+            <div class="col-lg-6">
+                <div class="viz-card">
+                    <img src="{{ url_for('static', filename='images/plots/fuel_analysis.png') }}" alt="Fuel Analysis"
+                        loading="lazy" onerror="this.style.display='none'">
+                    <div class="viz-title">⛽ Fuel Type Analysis</div>
+                </div>
+            </div>
+
+            <!-- Transmission Analysis -->
+            <div class="col-lg-6">
+                <div class="viz-card">
+                    <img src="{{ url_for('static', filename='images/plots/transmission_analysis.png') }}"
+                        alt="Transmission" loading="lazy" onerror="this.style.display='none'">
+                    <div class="viz-title">⚙️ Transmission Price Comparison</div>
+                </div>
+            </div>
+
+            <!-- Owner Analysis -->
+            <div class="col-lg-6">
+                <div class="viz-card">
+                    <img src="{{ url_for('static', filename='images/plots/owner_analysis.png') }}" alt="Owner Analysis"
+                        loading="lazy" onerror="this.style.display='none'">
+                    <div class="viz-title">👤 Price by Owner Type</div>
+                </div>
+            </div>
+
+            <!-- Location Price -->
+            <div class="col-lg-6">
+                <div class="viz-card">
+                    <img src="{{ url_for('static', filename='images/plots/location_price.png') }}" alt="Location Price"
+                        loading="lazy" onerror="this.style.display='none'">
+                    <div class="viz-title">📍 Average Price by Location</div>
+                </div>
+            </div>
+
+            <!-- Correlation Heatmap -->
+            <div class="col-lg-6">
+                <div class="viz-card">
+                    <img src="{{ url_for('static', filename='images/plots/correlation_heatmap.png') }}"
+                        alt="Correlation Heatmap" loading="lazy" onerror="this.style.display='none'">
+                    <div class="viz-title">🔥 Feature Correlation Heatmap</div>
+                </div>
+            </div>
+
+            <!-- Prediction vs Actual -->
+            <div class="col-lg-6">
+                <div class="viz-card">
+                    <img src="{{ url_for('static', filename='images/plots/prediction_vs_actual.png') }}"
+                        alt="Prediction vs Actual" loading="lazy" onerror="this.style.display='none'">
+                    <div class="viz-title">🎯 Predicted vs Actual Prices</div>
+                </div>
+            </div>
+
+            <!-- ANN Training History -->
+            <div class="col-lg-12">
+                <div class="viz-card">
+                    <img src="{{ url_for('static', filename='images/plots/ann_training_history.png') }}"
+                        alt="ANN Training History" loading="lazy"
+                        onerror="this.parentElement.innerHTML='<div style=\'padding:2rem;text-align:center;color:var(--text-muted)\'>ANN training history not available</div>'">
+                    <div class="viz-title">🧠 ANN Training History (Loss & MAE)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>🚗 <strong>Used Car Price Prediction</strong> — Data Analytics Dashboard</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // Load brand options for trend selector
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const resp = await fetch('/api/options');
+                const data = await resp.json();
+                const select = document.getElementById('trendBrand');
+                if (data.Brand) {
+                    data.Brand.sort().forEach(b => {
+                        const opt = document.createElement('option');
+                        opt.value = b;
+                        opt.textContent = b;
+                        select.appendChild(opt);
+                    });
+                }
+            } catch (e) { }
+            loadPriceTrend();
+        });
+    </script>
+</body>
+
+</html>

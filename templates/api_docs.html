@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="REST API documentation for the Used Car Price Prediction system.">
+    <title>📡 API Documentation — CarPredict AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <span class="brand-icon">🚗</span> CarPredict AI
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                style="border-color: var(--border-color); color: var(--text-secondary);">
+                <span style="font-size: 1.2rem;">☰</span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center gap-1">
+                    <li class="nav-item"><a class="nav-link" href="/">🏠 Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/visualizations">📊 Analytics</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/history">📋 History</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/api/docs">📡 API</a></li>
+                    <li class="nav-item ms-1">
+                        <button class="theme-toggle" id="themeToggle">🌙</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="max-width: 900px; margin-top: 2rem;">
+        <div class="section-header text-center">
+            <h2>📡 REST API Documentation</h2>
+            <p>Integrate car price predictions into your own applications</p>
+            <div style="margin-top: 0.75rem;">
+                <span class="metric-badge info">Base URL: http://localhost:5000</span>
+            </div>
+        </div>
+
+        <!-- Predict Endpoint -->
+        <div class="api-endpoint">
+            <div style="padding: 1.25rem; border-bottom: 1px solid var(--border-color);">
+                <span class="api-method post">POST</span>
+                <span class="api-url ms-2">/api/predict</span>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0.5rem 0 0;">
+                    Predict the price of a used car based on its features
+                </p>
+            </div>
+            <div style="padding: 1.25rem;">
+                <h6 style="font-weight: 700; margin-bottom: 0.75rem;">Request Body</h6>
+                <div class="code-block">
+                    {
+                    "brand": "Maruti",
+                    "model": "Swift",
+                    "year": 2018,
+                    "fuel_type": "Petrol",
+                    "transmission": "Manual",
+                    "owner_type": "First Owner",
+                    "km_driven": 45000,
+                    "engine_cc": 1197,
+                    "power_bhp": 83.1,
+                    "mileage": 21.4,
+                    "seats": 5,
+                    "location": "Mumbai",
+                    "model_choice": "Random Forest" // optional
+                    }
+                </div>
+
+                <h6 style="font-weight: 700; margin: 1.25rem 0 0.75rem;">Response</h6>
+                <div class="code-block">
+                    {
+                    "status": "success",
+                    "predicted_price": 548000,
+                    "price_formatted": "₹5,48,000",
+                    "price_lakhs": 5.48,
+                    "confidence_percent": 89.2,
+                    "model_used": "Random Forest",
+                    "input_received": { ... }
+                    }
+                </div>
+
+                <h6 style="font-weight: 700; margin: 1.25rem 0 0.75rem;">cURL Example</h6>
+                <div class="code-block">
+                    curl -X POST http://localhost:5000/api/predict \
+                    -H "Content-Type: application/json" \
+                    -d '{
+                    "brand": "Maruti",
+                    "model": "Swift",
+                    "year": 2018,
+                    "fuel_type": "Petrol",
+                    "transmission": "Manual",
+                    "owner_type": "First Owner",
+                    "km_driven": 45000,
+                    "engine_cc": 1197,
+                    "power_bhp": 83.1,
+                    "mileage": 21.4,
+                    "seats": 5,
+                    "location": "Mumbai"
+                    }'
+                </div>
+            </div>
+        </div>
+
+        <!-- Get Models Endpoint -->
+        <div class="api-endpoint">
+            <div style="padding: 1.25rem; border-bottom: 1px solid var(--border-color);">
+                <span class="api-method get">GET</span>
+                <span class="api-url ms-2">/api/models</span>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0.5rem 0 0;">
+                    Get available models and their performance metrics
+                </p>
+            </div>
+            <div style="padding: 1.25rem;">
+                <div class="code-block">
+                    {
+                    "models": ["Linear Regression", "Random Forest", "ANN"],
+                    "best_model": "Random Forest",
+                    "metrics": {
+                    "Random Forest": {
+                    "MAE": 52340.5,
+                    "MSE": 4521003200.0,
+                    "RMSE": 67238.77,
+                    "R2": 0.9245
+                    },
+                    ...
+                    },
+                    "dataset_info": {
+                    "total_size": 4950,
+                    "train_size": 3960,
+                    "test_size": 990
+                    }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Options Endpoint -->
+        <div class="api-endpoint">
+            <div style="padding: 1.25rem; border-bottom: 1px solid var(--border-color);">
+                <span class="api-method get">GET</span>
+                <span class="api-url ms-2">/api/options</span>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0.5rem 0 0;">
+                    Get all available dropdown options (brands, fuel types, locations, etc.)
+                </p>
+            </div>
+        </div>
+
+        <!-- Brand Models Endpoint -->
+        <div class="api-endpoint">
+            <div style="padding: 1.25rem; border-bottom: 1px solid var(--border-color);">
+                <span class="api-method get">GET</span>
+                <span class="api-url ms-2">/api/brands/{brand}/models</span>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0.5rem 0 0;">
+                    Get available car models for a specific brand
+                </p>
+            </div>
+            <div style="padding: 1.25rem;">
+                <div class="code-block">
+                    // GET /api/brands/Maruti/models
+
+                    {
+                    "brand": "Maruti",
+                    "models": ["Alto", "Baleno", "Celerio", "Ciaz", "Dzire", "Ertiga", ...]
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- History Endpoint -->
+        <div class="api-endpoint">
+            <div style="padding: 1.25rem; border-bottom: 1px solid var(--border-color);">
+                <span class="api-method get">GET</span>
+                <span class="api-url ms-2">/api/history?limit=50</span>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0.5rem 0 0;">
+                    Get prediction history (most recent first)
+                </p>
+            </div>
+        </div>
+
+        <!-- Trend Endpoint -->
+        <div class="api-endpoint">
+            <div style="padding: 1.25rem; border-bottom: 1px solid var(--border-color);">
+                <span class="api-method get">GET</span>
+                <span class="api-url ms-2">/api/trend?brand=Maruti</span>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0.5rem 0 0;">
+                    Get price trend data by year. Optional brand filter.
+                </p>
+            </div>
+        </div>
+
+        <!-- Error Codes -->
+        <div class="card-glass mt-4">
+            <div class="card-title">
+                <div class="icon">⚠️</div>
+                Error Codes
+            </div>
+            <table class="table-glass">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Meaning</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="metric-badge good">200</span></td>
+                        <td>Success</td>
+                        <td>Request processed successfully</td>
+                    </tr>
+                    <tr>
+                        <td><span class="metric-badge warning">400</span></td>
+                        <td>Bad Request</td>
+                        <td>Missing required fields or invalid input</td>
+                    </tr>
+                    <tr>
+                        <td><span class="metric-badge warning">401</span></td>
+                        <td>Unauthorized</td>
+                        <td>Authentication required for this endpoint</td>
+                    </tr>
+                    <tr>
+                        <td><span class="metric-badge"
+                                style="background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(239,68,68,0.2);">500</span>
+                        </td>
+                        <td>Server Error</td>
+                        <td>Internal error during prediction</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Python Usage Example -->
+        <div class="card-glass mt-4">
+            <div class="card-title">
+                <div class="icon">🐍</div>
+                Python Usage Example
+            </div>
+            <div class="code-block">
+                import requests
+
+                url = "http://localhost:5000/api/predict"
+
+                payload = {
+                "brand": "Honda",
+                "model": "City",
+                "year": 2019,
+                "fuel_type": "Petrol",
+                "transmission": "Automatic",
+                "owner_type": "First Owner",
+                "km_driven": 32000,
+                "engine_cc": 1498,
+                "power_bhp": 119,
+                "mileage": 17.4,
+                "seats": 5,
+                "location": "Delhi"
+                }
+
+                response = requests.post(url, json=payload)
+                result = response.json()
+
+                print(f"Predicted Price: {result['price_formatted']}")
+                print(f"Confidence: {result['confidence_percent']}%")
+                print(f"Model Used: {result['model_used']}")
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>🚗 <strong>Used Car Price Prediction</strong> — API Documentation</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>
